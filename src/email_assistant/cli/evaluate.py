@@ -5,13 +5,12 @@ from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
 
-from email_assistant.agents.classifier import create_email_classifier_agent
 from email_assistant.cli.main import _build_llm
 from email_assistant.config.logging_config import configure_logging
 from email_assistant.config.settings import Settings
 from email_assistant.evaluation.dataset import load_dataset
 from email_assistant.evaluation.report import summarize_results, write_report
-from email_assistant.evaluation.runner import classify_with_agent, run_benchmark
+from email_assistant.evaluation.runner import classify_with_fresh_agent, run_benchmark
 from email_assistant.models.exceptions import EmailAssistantError
 
 logger = logging.getLogger(__name__)
@@ -77,8 +76,7 @@ def run(argv: Sequence[str] | None = None) -> int:
 
     try:
         llm = _build_llm(settings)
-        classifier_agent = create_email_classifier_agent(llm)
-        results = run_benchmark(labeled_emails, partial(classify_with_agent, classifier_agent))
+        results = run_benchmark(labeled_emails, partial(classify_with_fresh_agent, llm))
     except Exception:
         logger.exception("Unexpected failure in classification benchmark")
         return 1

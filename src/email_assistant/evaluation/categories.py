@@ -4,7 +4,7 @@ CATEGORIES: tuple[str, ...] = ("IMPORTANT", "WORK", "PERSONAL", "PROMOTION", "SP
 INVALID_CATEGORY = "INVALID"
 PREDICTED_LABELS: tuple[str, ...] = (*CATEGORIES, INVALID_CATEGORY)
 
-_MARKUP_CHARACTERS = str.maketrans("", "", "*`\"'")
+_MARKUP_CHARACTERS = str.maketrans("", "", "*_`\"'\u201c\u201d\u2018\u2019")
 _LABEL_PREFIX = re.compile(r"^CATEGORY\s*:\s*")
 
 

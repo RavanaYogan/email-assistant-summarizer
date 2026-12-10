@@ -46,6 +46,36 @@ def test_load_dataset_reads_cases_and_skips_blank_lines(tmp_path: Path) -> None:
     assert labeled_emails[1].expected_category == "SPAM"
 
 
+@pytest.mark.parametrize("line_separator", ["\u2028", "\u2029", "\u0085"])
+def test_load_dataset_keeps_unicode_line_separators_inside_strings(
+    tmp_path: Path, line_separator: str
+) -> None:
+    case_with_separator = _valid_case()
+    case_with_separator["snippet"] = f"Line one{line_separator}Line two"
+    dataset_path = _write_jsonl(
+        tmp_path / "cases.jsonl", [json.dumps(case_with_separator, ensure_ascii=False)]
+    )
+
+    [labeled_email] = load_dataset(dataset_path)
+
+    assert labeled_email.email.snippet == f"Line one{line_separator}Line two"
+
+
+def test_load_dataset_accepts_byte_order_mark_and_crlf(tmp_path: Path) -> None:
+    dataset_path = tmp_path / "cases.jsonl"
+    dataset_path.write_bytes(
+        b"\xef\xbb\xbf"
+        + "\r\n".join(
+            [json.dumps(_valid_case("case-1")), json.dumps(_valid_case("case-2"))]
+        ).encode("utf-8")
+        + b"\r\n"
+    )
+
+    labeled_emails = load_dataset(dataset_path)
+
+    assert [labeled_email.email.id for labeled_email in labeled_emails] == ["case-1", "case-2"]
+
+
 def test_load_dataset_rejects_unknown_category(tmp_path: Path) -> None:
     dataset_path = _write_jsonl(
         tmp_path / "cases.jsonl", [json.dumps(_valid_case(expected_category="NEWSLETTER"))]

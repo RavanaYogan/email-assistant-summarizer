@@ -14,6 +14,10 @@ from email_assistant.evaluation.categories import INVALID_CATEGORY, parse_catego
         ("Personal.", "PERSONAL"),
         ("Category: WORK", "WORK"),
         ("**Category:** SPAM", "SPAM"),
+        ("_WORK_", "WORK"),
+        ("__SPAM__", "SPAM"),
+        ("\u201cPERSONAL\u201d", "PERSONAL"),
+        ("\u2018Promotion\u2019", "PROMOTION"),
     ],
 )
 def test_parse_category_accepts_clean_labels(raw_output: str, expected_category: str) -> None:

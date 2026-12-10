@@ -49,7 +49,7 @@ def _write_dataset(dataset_path: Path) -> Path:
     return dataset_path
 
 
-def _fake_classify(agent: object, email: EmailMessage) -> str:
+def _fake_classify(llm: object, email: EmailMessage) -> str:
     return CATEGORY_BY_SUBJECT[email.subject]
 
 
@@ -77,8 +77,7 @@ def test_run_rejects_non_positive_limit() -> None:
     assert exit_info.value.code != 0
 
 
-@patch("email_assistant.cli.evaluate.classify_with_agent", side_effect=_fake_classify)
-@patch("email_assistant.cli.evaluate.create_email_classifier_agent")
+@patch("email_assistant.cli.evaluate.classify_with_fresh_agent", side_effect=_fake_classify)
 @patch("email_assistant.cli.evaluate._build_llm")
 @patch("email_assistant.cli.evaluate.configure_logging")
 @patch("email_assistant.cli.evaluate.Settings.from_env")
@@ -86,7 +85,6 @@ def test_run_writes_report_for_limited_dataset(
     mock_from_env: MagicMock,
     mock_configure_logging: MagicMock,
     mock_build_llm: MagicMock,
-    mock_create_agent: MagicMock,
     mock_classify: MagicMock,
     tmp_path: Path,
 ) -> None:
@@ -100,6 +98,7 @@ def test_run_writes_report_for_limited_dataset(
 
     assert exit_code == 0
     assert mock_classify.call_count == 2
+    assert all(call.args[0] is mock_build_llm.return_value for call in mock_classify.call_args_list)
     [json_path] = output_dir.glob("classification_*.json")
     json_report = json.loads(json_path.read_text(encoding="utf-8"))
     assert json_report["summary"]["total_cases"] == 2

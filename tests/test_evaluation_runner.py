@@ -7,6 +7,7 @@ from email_assistant.evaluation.dataset import LabeledEmail
 from email_assistant.evaluation.runner import (
     ClassificationResult,
     classify_with_agent,
+    classify_with_fresh_agent,
     run_benchmark,
 )
 from email_assistant.models.email import EmailMessage
@@ -80,3 +81,19 @@ def test_classify_with_agent_runs_single_email_task(mock_build_crew: MagicMock) 
     assert "id: case-7" in task.description
     assert "subject: Subject case-7" in task.description
     assert "Return only the category name." in task.description
+
+
+@patch("email_assistant.evaluation.runner.build_crew")
+def test_classify_with_fresh_agent_builds_new_agent_per_email(mock_build_crew: MagicMock) -> None:
+    llm = LLM(model="openai/test-model", base_url="http://127.0.0.1:9/v1", api_key="test-key")
+    mock_build_crew.return_value.kickoff.return_value = "SPAM"
+
+    first_output = classify_with_fresh_agent(llm, _labeled_email("case-1", "SPAM").email)
+    second_output = classify_with_fresh_agent(llm, _labeled_email("case-2", "SPAM").email)
+
+    assert first_output == second_output == "SPAM"
+    [first_agent] = mock_build_crew.call_args_list[0].kwargs["agents"]
+    [second_agent] = mock_build_crew.call_args_list[1].kwargs["agents"]
+    assert first_agent is not second_agent
+    assert first_agent.llm is llm
+    assert second_agent.llm is llm

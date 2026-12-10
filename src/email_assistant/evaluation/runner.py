@@ -3,8 +3,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from time import perf_counter
 
-from crewai import Agent, Task
+from crewai import LLM, Agent, Task
 
+from email_assistant.agents.classifier import create_email_classifier_agent
 from email_assistant.evaluation.categories import CATEGORIES, parse_category
 from email_assistant.evaluation.dataset import LabeledEmail
 from email_assistant.models.email import EmailMessage
@@ -48,6 +49,14 @@ def classify_with_agent(agent: Agent, email: EmailMessage) -> str:
     task = create_single_email_task(agent, email)
     crew = build_crew(agents=[agent], tasks=[task])
     return str(crew.kickoff())
+
+
+def classify_with_fresh_agent(llm: LLM, email: EmailMessage) -> str:
+    """Classify one email with a new classifier agent on the shared LLM.
+
+    CrewAI never resets an agent's retry count, so a reused agent leaves later emails no retries.
+    """
+    return classify_with_agent(create_email_classifier_agent(llm), email)
 
 
 def run_benchmark(

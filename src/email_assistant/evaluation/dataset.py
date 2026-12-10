@@ -55,7 +55,7 @@ def load_dataset(dataset_path: Path) -> list[LabeledEmail]:
     Raises DatasetError on bad JSON, missing fields, unknown categories or duplicate ids.
     """
     try:
-        lines = dataset_path.read_text(encoding="utf-8").splitlines()
+        lines = dataset_path.read_text(encoding="utf-8-sig").split("\n")
     except OSError as exc:
         raise DatasetError(f"Cannot read dataset {dataset_path}: {exc}") from exc
 

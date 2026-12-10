@@ -4,8 +4,9 @@ Measures how well the classifier agent sorts emails into the five categories use
 assistant: `IMPORTANT`, `WORK`, `PERSONAL`, `PROMOTION` and `SPAM`.
 
 The benchmark uses the production classifier agent (`create_email_classifier_agent`) and the same
-LLM configuration as `email-assistant` (`CUSTOM_LLM_*` in `.env`). Each email is sent on its own
-through a single-email CrewAI task that asks for the category name only. The raw answer is then
+LLM configuration as `email-assistant` (`CUSTOM_LLM_*` in `.env`). Each email is sent on its own,
+with a fresh classifier agent so CrewAI retries never carry over between cases, through a
+single-email CrewAI task that asks for the category name only. The raw answer is then
 parsed into a category, or `INVALID` when it is not one clean label.
 
 ## What is measured
@@ -47,7 +48,8 @@ The command exits with a non-zero status on configuration or dataset errors.
 
 ## Output
 
-Each run writes two files named after the UTC start time, for example
+Each run writes two files named after the UTC time the report is written (the end of the run),
+for example
 `logs/benchmarks/classification_<YYYYMMDDTHHMMSSZ>.json` and the matching `.md`.
 
 The JSON report holds `generated_at`, `model`, `dataset`, a `summary` with every metric above and
