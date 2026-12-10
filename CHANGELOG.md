@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Classification benchmark: `email-assistant-eval` console script (`--dataset`, `--limit`,
+  `--output-dir`) that runs the production classifier agent one email at a time and writes JSON
+  and Markdown reports to `logs/benchmarks/`.
+- `email_assistant.evaluation` package: JSONL dataset loader with validation, LLM output parser,
+  metrics (accuracy, per-category precision/recall/F1, macro F1, confusion matrix, invalid output
+  rate, mean and p95 latency), runner and report writer.
+- `benchmarks/datasets/classification.jsonl`: 40 synthetic labeled emails across the five
+  categories, and `benchmarks/README.md` describing the benchmark.
+- `DatasetError` domain exception.
+- Offline tests for the loader, parser, metrics, runner, report writer and CLI.
+
 ## [0.2.0] - 2026-07-08
 
 ### Changed
