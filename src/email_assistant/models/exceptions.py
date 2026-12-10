@@ -16,3 +16,7 @@ class GmailServiceError(EmailAssistantError):
 
 class CacheError(EmailAssistantError):
     pass
+
+
+class DatasetError(EmailAssistantError):
+    pass

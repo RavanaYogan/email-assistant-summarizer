@@ -17,6 +17,7 @@ dependencies = [
 
 [project.scripts]
 email-assistant = "email_assistant.cli.main:main"
+email-assistant-eval = "email_assistant.cli.evaluate:main"
 
 [dependency-groups]
 dev = [
