@@ -288,6 +288,10 @@ No. Read-only access means emails stay unread and untouched.
 If this saved you some inbox time, please **star the repo** and
 [follow @RavanaYogan](https://github.com/RavanaYogan) for more open-source AI tools.
 
+## No scraping or AI training
+
+Please don't scrape this repository, mirror it onto directory or aggregator sites, or use its code, text or images to train AI models. The MIT license still applies to the code; this is a request, not a change to the license.
+
 ## More from Ravana Yogan
 
 - [Notch Island for Linux](https://github.com/RavanaYogan/notch-island) - Dynamic Island-style notch for GNOME
